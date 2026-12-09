@@ -1,0 +1,41 @@
+digraph deploye {
+  graph [rankdir=TB, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.5, ranksep=0.6,
+         splines=spline, pad=0.3, newrank=true, compound=true,
+         label="Ce qui a été déployé (30/09/2026) : cluster Swarm de 3 nœuds, overlay isolé, déploiement par GitLab CI",
+         labelloc=t, fontcolor="#334155"];
+  node  [shape=box, style="rounded,filled", fontname="Inter", fontsize=12, color="#334155",
+         fillcolor="#DCFCE7", penwidth=1.1, margin="0.16,0.08", width=2.1];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=10, fontcolor="#475569"];
+
+  dev    [label="git push sur main", fillcolor="#F1F5F9"];
+  gitlab [label="GitLab CE auto-hébergé\nvalidate:compose, deploy:swarm", fillcolor="#E0F2FE"];
+
+  subgraph cluster_lan {
+    label="LAN (fictif : 10.10.0.0/24)"; color="#94A3B8"; style="rounded"; fontsize=12; fontcolor="#334155"; margin=16;
+    n1 [label="node-01 : manager\nUbuntu, Docker Swarm", fillcolor="#E0F2FE"];
+    n2 [label="node-02 : worker\nPop!_OS", fillcolor="#E0F2FE"];
+    n3 [label="node-03 : worker\nUbuntu 24.04", fillcolor="#E0F2FE"];
+
+    subgraph cluster_overlay {
+      label="overlay socia_net (attachable, 10.100.0.0/24)"; labelloc=b; labeljust=l; color="#94A3B8"; style="rounded,dashed"; fontsize=11; fontcolor="#334155";
+      w1 [label="whoami\nréplica 1"];
+      w2 [label="whoami\nréplica 2"];
+      w3 [label="whoami\nréplica 3"];
+    }
+    fw [label="iptables DOCKER-USER\noverlay et LAN : DROP dans les deux sens\n(service systemd, rejoué au démarrage)", fillcolor="#F1F5F9", width=4.2];
+  }
+  internet [label="Internet\n(sortie NAT autorisée)", fillcolor="#E0F2FE"];
+
+  dev -> gitlab;
+  gitlab -> n1 [label=" ssh + rsync,\n docker stack deploy"];
+  n1 -> n2 [dir=both, label=" 2377, 7946, 4789/udp"];
+  n2 -> n3 [dir=both];
+  n1 -> w1 [style=dashed];
+  n2 -> w2 [style=dashed];
+  n3 -> w3 [style=dashed];
+  w2 -> fw [ltail=cluster_overlay, style=dashed, arrowhead=tee, label=" vers le LAN"];
+  w3 -> internet [ltail=cluster_overlay, label=" sortie"];
+
+  { rank=same; n1; n2; n3; }
+  { rank=same; w1; w2; w3; }
+}

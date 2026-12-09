@@ -1,0 +1,19 @@
+---
+- name: Paquets de base
+  ansible.builtin.apt:
+    name: [chrony, unattended-upgrades, fail2ban, auditd]
+    state: present
+    update_cache: true
+
+- name: SSH sans mot de passe ni connexion root
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-soc.conf
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+    mode: "0644"
+  notify: Recharger sshd
+
+- name: Fuseau horaire commun (corrélation des journaux)
+  community.general.timezone:
+    name: Etc/UTC

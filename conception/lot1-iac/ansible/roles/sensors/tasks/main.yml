@@ -1,0 +1,4 @@
+---
+- name: Rôle sensors non écrit
+  ansible.builtin.debug:
+    msg: "Rôle sensors prévu par le cahier des charges, pas encore écrit."

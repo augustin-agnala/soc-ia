@@ -1,0 +1,61 @@
+---
+# =============================================================================
+# CI/CD SOC IA
+#
+# - `validate:compose` : parsing docker-compose de chaque stack (anti-typo).
+# - `deploy:swarm`     : ssh vers le manager, rsync du repo, `docker stack
+#                        deploy` pour chaque dossier `stacks/*/` (hors
+#                        `_template`). Idempotent : crée l'overlay si absent,
+#                        supprime les stacks dont le dossier a disparu.
+#
+# Runner : runner Docker partagé de l'instance GitLab.
+#
+# Variables CI/CD (Settings → CI/CD → Variables) :
+#   SSH_PRIVATE_KEY  (file) clé privée autorisée sur ops@node-01
+#   KNOWN_HOSTS      (file) fingerprint(s) SSH du manager (ssh-keyscan)
+#   DEPLOY_HOST      (var)  10.10.0.10
+#   DEPLOY_USER      (var)  ops
+# =============================================================================
+
+stages:
+  - validate
+  - deploy
+
+variables:
+  DEPLOY_HOST: "10.10.0.10"
+  DEPLOY_USER: "ops"
+  REMOTE_DIR: "/home/ops/soc-ia"
+
+validate:compose:
+  stage: validate
+  image: docker:27-cli
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - apk add --no-cache bash
+  script:
+    - bash ci/validate.sh
+
+deploy:swarm:
+  stage: deploy
+  image: alpine:3.20
+  needs: ["validate:compose"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  before_script:
+    - apk add --no-cache openssh-client rsync bash
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    # Strip CR (GitLab file vars can carry CRLF/trailing CR) : libcrypto is strict.
+    - tr -d '\r' < "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - tr -d '\r' < "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null   # sanity check
+  script:
+    - bash ci/deploy.sh
+  environment:
+    name: production
+    url: "ssh://$DEPLOY_USER@$DEPLOY_HOST"

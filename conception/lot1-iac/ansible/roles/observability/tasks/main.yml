@@ -1,0 +1,4 @@
+---
+- name: Rôle observability non écrit
+  ansible.builtin.debug:
+    msg: "Rôle observability prévu par le cahier des charges, pas encore écrit."

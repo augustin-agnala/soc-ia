@@ -1,0 +1,10 @@
+.env
+*.env
+!*.env.example
+# Terraform / OpenTofu
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+terraform.tfvars
+# inventaire généré
+conception/lot1-iac/ansible/inventories/vm.ini

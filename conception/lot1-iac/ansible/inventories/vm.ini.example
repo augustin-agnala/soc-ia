@@ -1,0 +1,15 @@
+# Produit par `terraform output -raw inventaire_ansible` (adresses fictives).
+[siem]
+siem-01 ansible_host=10.20.0.11
+
+[sensors]
+sensor-01 ansible_host=10.30.0.12
+
+[targets]
+target-01 ansible_host=10.30.0.21
+
+[monitoring]
+siem-01
+
+[all:vars]
+ansible_user=ops

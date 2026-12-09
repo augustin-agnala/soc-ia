@@ -1,0 +1,4 @@
+---
+- name: Rôle targets non écrit
+  ansible.builtin.debug:
+    msg: "Rôle targets prévu par le cahier des charges, pas encore écrit."

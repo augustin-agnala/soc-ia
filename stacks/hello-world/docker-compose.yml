@@ -1,0 +1,19 @@
+# Stack de test : vérifie que l'overlay + la CI fonctionnent bout-en-bout.
+# Déployée en 3 réplicas, une par nœud, pour prouver le multi-host.
+services:
+  whoami:
+    image: traefik/whoami:v1.10
+    networks:
+      - socia_net
+    deploy:
+      mode: replicated
+      replicas: 3
+      placement:
+        max_replicas_per_node: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  socia_net:
+    external: true
+    name: socia_net

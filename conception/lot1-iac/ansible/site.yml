@@ -1,0 +1,27 @@
+---
+# Playbook unique, partagé par les deux profils (VM et conteneur) : seul l'inventaire change.
+# Seul le rôle `common` est écrit ; les autres sont des emplacements prévus par le cahier des charges.
+- name: Socle commun
+  hosts: all
+  become: true
+  roles: [common]
+
+- name: SIEM
+  hosts: siem
+  become: true
+  roles: [siem]
+
+- name: Capteurs réseau
+  hosts: sensors
+  become: true
+  roles: [sensors]
+
+- name: Cibles vulnérables
+  hosts: targets
+  become: true
+  roles: [targets]
+
+- name: Observabilité
+  hosts: monitoring
+  become: true
+  roles: [observability]

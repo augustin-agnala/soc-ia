@@ -1,0 +1,38 @@
+# =============================================================================
+# TEMPLATE stack : copier ce dossier: cp -r stacks/_template stacks/<nom>
+# La CI déploie automatiquement toute stack `stacks/*/` (hors `_template`)
+# via `docker stack deploy -c <compose> soc_<nom>`.
+#
+# Convention :
+#   - Réseau overlay `socia_net` (external, 10.100.0.0/24) : à utiliser
+#     pour toute communication inter-services.
+#   - Éviter `ports:` (isolation LAN). Préférer un reverse-proxy dédié.
+#   - Placement / réplicas via `deploy.` (Swarm mode).
+# =============================================================================
+services:
+  app:
+    # -- Remplace par ton image
+    image: nginx:1.27-alpine
+    networks:
+      - socia_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      # placement:
+      #   constraints:
+      #     - node.role == worker
+    # Health check optionnel
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    # Variables d'environnement (idéalement des Docker secrets pour les secrets)
+    environment:
+      TZ: Europe/Paris
+
+networks:
+  socia_net:
+    external: true
+    name: socia_net

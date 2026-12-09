@@ -1,0 +1,4 @@
+---
+- name: Rôle siem non écrit
+  ansible.builtin.debug:
+    msg: "Rôle siem prévu par le cahier des charges, pas encore écrit."

@@ -1,0 +1,51 @@
+digraph cible {
+  graph [rankdir=TB, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.4, ranksep=0.55,
+         splines=spline, pad=0.3, newrank=true, compound=true,
+         label="Architecture cible du cahier des charges : en vert ce qui existe, en pointillés ce qui reste prévu",
+         labelloc=t, fontcolor="#334155"];
+  node  [shape=box, style="rounded,filled,dashed", fontname="Inter", fontsize=12, color="#334155",
+         fillcolor="#F1F5F9", penwidth=1.1, margin="0.16,0.08", width=2.2];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=10, fontcolor="#475569"];
+
+  subgraph cluster_socle {
+    label="Lot 1 : socle reproductible"; color="#94A3B8"; style="rounded"; fontsize=11; fontcolor="#334155";
+    swarm [label="Profil conteneur\nDocker Swarm 3 nœuds + CI\n(déployé, variante du plan)", style="rounded,filled", fillcolor="#DCFCE7"];
+    vm    [label="Profil VM\nTerraform libvirt + Ansible\n(squelette de conception)"];
+    k3s   [label="k3s + Helm\n(prévu)"];
+  }
+
+  subgraph cluster_lab {
+    label="Lots 3 et 3b : données d'attaque"; color="#94A3B8"; style="rounded"; fontsize=11; fontcolor="#334155";
+    cibles   [label="Cibles vulnérables\n+ rejeu ATT&CK (prévu)"];
+    capteurs [label="Capteurs réseau\nSuricata, Zeek (prévu)"];
+    honeypot [label="Honeypot en DMZ\nisolée (prévu)"];
+  }
+
+  subgraph cluster_soc {
+    label="Lot 2 : cœur SOC"; color="#94A3B8"; style="rounded"; fontsize=11; fontcolor="#334155";
+    siem [label="SIEM\nWazuh ou ELK (prévu)"];
+    obs  [label="Observabilité\nPrometheus, Grafana (prévu)"];
+  }
+
+  subgraph cluster_ia {
+    label="Lots 4 et 5 : couche IA"; color="#94A3B8"; style="rounded"; fontsize=11; fontcolor="#334155";
+    ml  [label="Détection d'anomalies\nIsolation Forest (prévu)"];
+    llm [label="Assistant LLM local\nRAG sur ATT&CK (prévu)"];
+  }
+
+  soar [label="Lot 6 : réponse (SOAR),\nHA, démo de bout en bout (prévu)"];
+
+  swarm -> cibles [lhead=cluster_lab, ltail=cluster_socle, label=" héberge tout le reste", minlen=2];
+  cibles -> capteurs;
+  capteurs -> siem;
+  honeypot -> siem;
+  siem -> obs;
+  siem -> ml;
+  ml -> llm;
+  llm -> soar;
+
+  { rank=same; swarm; vm; k3s; }
+  { rank=same; cibles; capteurs; honeypot; }
+  { rank=same; siem; obs; }
+  { rank=same; ml; llm; }
+}
